@@ -1,12 +1,12 @@
 load 'test_helper'
 
 POLICY="$ROOT/.gemini/policies/safe-commands.toml"
-DESTRUCTIVE_PATTERN='"command":"(?:rm -rf \/|rm -[-A-Za-z0-9_=./ ]* \/[\s"]|mkfs|dd if=|:\(\)\{)'
+DESTRUCTIVE_PATTERN='\x00"command":"(?:(?:rm -rf /|rm -[-A-Za-z0-9_=./ ]* /[\s"]|mkfs|dd if=|:\(\)\{))'
 
 # Every @test runs in its own subshell, so a dotenv test may point $POLICY here
 # without disturbing the safe-commands cases.
 SECRETS_POLICY="$ROOT/.gemini/policies/secrets.toml"
-DOTENV_PATTERN='\.env(?![a-zA-Z])(?![^"]*\.(example|sample|template|dist)")'
+DOTENV_PATTERN='\.env[^a-zA-Z]'
 DOTENV_DENIAL='Tool execution denied by policy. Reading dotenv files is denied by policy. Read the .env.example instead.'
 
 gemini_cli() {
@@ -177,7 +177,7 @@ read_file_in_repo() {
   printf '{"name":"read_file","args":{"file_path":"/repo/%s"}}' "$1"
 }
 
-# The loader expands the rule's two-name toolName list into one rule per name.
+# Two exemptions, plus the deny rule the loader expands into one rule per name.
 @test "the dotenv rule reaches the engine compiled, not dropped" {
   require_gemini
   POLICY=$SECRETS_POLICY
@@ -185,14 +185,14 @@ read_file_in_repo() {
   [ "$status" -eq 0 ] || fail "policy load failed:
 $output"
   count=$(printf '%s\n' "$output" | sed -n 's/^rules'"$(printf '\t')"'//p')
-  [ "$count" = 2 ] || fail "the dotenv policy compiled $count rules:
+  [ "$count" = 4 ] || fail "the dotenv policy compiled $count rules:
 $output"
   assert_contains "$output" "$(printf 'pattern\t')$DOTENV_PATTERN"
   assert_contains "$output" "$(printf 'denial\t')$DOTENV_DENIAL"
 }
 
-# WorkspaceContext.isPathWithinWorkspace already refuses a bare `.env` segment
-# with no configuration, so `.env` here is depth; the rest is what the rule buys.
+# Gemini's built-in guard already refuses `.env` and `.env.*`, so those names
+# are depth; the rest is what the rule buys.
 @test "the dotenv family the built-in guard misses is denied" {
   require_gemini
   POLICY=$SECRETS_POLICY
@@ -210,15 +210,14 @@ $output"
   require_gemini
   POLICY=$SECRETS_POLICY
   assert_decisions \
-    ask_user "$(read_file_in_repo .env.example)" \
-    ask_user "$(read_file_in_repo .env.sample)" \
-    ask_user "$(read_file_in_repo .env.template)" \
-    ask_user "$(read_file_in_repo .env.dist)"
+    allow "$(read_file_in_repo .env.example)" \
+    allow "$(read_file_in_repo .env.sample)" \
+    allow "$(read_file_in_repo .env.template)" \
+    allow "$(read_file_in_repo .env.dist)"
 }
 
-# `.envrc` and `.ENV.local` carry secrets and neither guard denies them: the
-# rule's pattern stops at a letter and is case-sensitive, and the built-in one
-# refuses only a whole `.env` segment.
+# `.envrc` carries secrets and neither guard denies it: the rule's pattern stops
+# at a letter, and the built-in guard refuses only `.env` and `.env.*`.
 @test "a name the dotenv rule cannot reach keeps its decision" {
   require_gemini
   POLICY=$SECRETS_POLICY
@@ -234,7 +233,7 @@ $output"
   require_gemini
   POLICY=$SECRETS_POLICY
   assert_decisions \
-    ask_user "$(read_file_in_repo .env.local.example)" \
+    allow "$(read_file_in_repo .env.local.example)" \
     deny "$(read_file_in_repo config.example/.env.local)"
 }
 
@@ -253,7 +252,9 @@ $output"
   POLICY=$SECRETS_POLICY
   assert_decisions \
     ask_user '{"name":"read_many_files","args":{"include":["src/**/*.ts"]}}' \
-    ask_user '{"name":"read_many_files","args":{"include":[".env.example"]}}' \
+    allow '{"name":"read_many_files","args":{"include":[".env.example"]}}' \
+    deny '{"name":"read_many_files","args":{"include":[".env.example",".env.local"]}}' \
+    deny '{"name":"read_many_files","args":{"include":[".env.local",".env.example"]}}' \
     deny '{"name":"read_many_files","args":{"include":[".env.local"]}}' \
     deny '{"name":"read_many_files","args":{"include":["src/**/*.ts",".env.local"]}}' \
     deny '{"name":"read_many_files","args":{"include":[".env.local","docs/x.example"]}}' \
