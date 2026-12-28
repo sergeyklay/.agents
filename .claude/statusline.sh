@@ -4,12 +4,11 @@ input=$(cat)
 DETAIL=cached
 
 tab=$(printf '\t')
-IFS=$tab read -r MODEL SIZE TOTAL PCT FRESH CREAD CWRITE F5 F5R D7 D7R <<EOF
+IFS=$tab read -r MODEL SIZE TOTAL FRESH CREAD CWRITE F5 F5R D7 D7R <<EOF
 $(printf '%s\n' "$input" | jq -r '
     [ (.model.display_name // "?"),
       (.context_window.context_window_size // 200000),
       (.context_window.total_input_tokens // 0),
-      (.context_window.used_percentage // 0 | floor),
       (.context_window.current_usage.input_tokens // 0),
       (.context_window.current_usage.cache_read_input_tokens // 0),
       (.context_window.current_usage.cache_creation_input_tokens // 0),
@@ -74,6 +73,8 @@ make_bar() {
   done
 }
 
+# used_percentage is relative to the auto-compact window, not to the SIZE shown.
+PCT=$((TOTAL * 100 / SIZE))
 FILLED=$((PCT / 10))
 [ "$PCT" -ge 95 ] && FILLED=10
 EMPTY=$((10 - FILLED))

@@ -1,17 +1,26 @@
 import argparse
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Optional
 
 
 def executable(name: str) -> str:
     paths = [path for path in os.get_exec_path() if Path(path).name != "shims"]
-    found = shutil.which(name, path=os.pathsep.join(paths))
+    found = shutil.which(name, path=os.pathsep.join(paths)) or asdf_install(name)
     if found is None:
         raise SystemExit(f"Required runtime dependency not found: {name}")
     return str(Path(found).resolve())
+
+
+def asdf_install(name: str) -> Optional[str]:
+    if shutil.which("asdf") is None:
+        return None
+    result = subprocess.run(["asdf", "which", name], capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def main() -> None:

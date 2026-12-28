@@ -11,7 +11,13 @@ teardown() {
   fi
 }
 
+# An asdf shim picks its version by walking up from the cwd, and the probes run
+# from a workspace where that walk finds nothing.
 require_codex() {
+  local shimmed
+  if shimmed=$(cd "$ROOT" && asdf which codex 2>/dev/null); then
+    PATH="$(dirname -- "$shimmed"):$PATH"
+  fi
   CODEX=$(command -v codex 2>/dev/null) || {
     if [ -n "${CI:-}" ]; then
       fail 'no Codex CLI on PATH; CI must install the pinned host under test'
@@ -20,11 +26,11 @@ require_codex() {
   }
   run "$CODEX" --version
   [ "$status" -eq 0 ]
-  if [ "$output" != 'codex-cli 0.154.0' ]; then
+  if [ "$output" != 'codex-cli 0.180.0' ]; then
     if [ -n "${CI:-}" ]; then
-      fail "expected codex-cli 0.154.0, found: $output"
+      fail "expected codex-cli 0.180.0, found: $output"
     fi
-    skip "expected codex-cli 0.154.0, found: $output; runtime checks did not run"
+    skip "expected codex-cli 0.180.0, found: $output; runtime checks did not run"
   fi
   PYTHON=$(python3 -c 'import sys; print(sys.executable)')
 }

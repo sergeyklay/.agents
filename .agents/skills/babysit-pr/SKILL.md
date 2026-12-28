@@ -131,7 +131,7 @@ The tracker and sibling-skill discovery, the fix-versus-ticket proportionality t
 
 #### 4c. Architecture-domain comments (Valid & Actionable)
 
-The revision procedure, and the internal-consistency and downstream-implication checks that travel with it, are in [references/applying-and-reporting.md](references/applying-and-reporting.md).
+The revision procedure, the internal-consistency and downstream-implication checks that travel with it, and the independent whole-diff review that closes the round are in [references/applying-and-reporting.md](references/applying-and-reporting.md).
 
 Never modify accepted ADRs without explicit instruction from the user. Accepted ADRs preserve the context, alternatives, and consequences of prior decisions; rewriting them retroactively destroys the historical record.
 

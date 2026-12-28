@@ -26,6 +26,8 @@ The per-domain apply procedures behind Step 4a and Step 4c, and the draft checkl
 2. Revise the specification to address the concern.
 3. Verify internal consistency - the change must not contradict other architectural sections, supporting diagrams, contracts, or accepted ADRs.
 4. If the revision has downstream implications for existing code (e.g., a state transition was renamed, a validation rule tightened, a contract reshaped), enumerate them in the Step 6 summary so the human operator can schedule follow-up code work.
+5. Before hand-off, run one independent adversarial review of the whole document change, not only the lines the comments named. Give a fresh reviewer agent the full diff against the base branch, the unchanged text of every section the diff touches, and every sibling document that restates the same contract. Ask it for defects, and do not frame it with the reviewer's comments or your fixes.
+6. Fix every real finding in the same round. For each fixed defect, search the touched documents for the same class (the same unconditional claim, undefined term, or version figure) and fix every hit. A round that fixes only what the reviewer named gets the next class from the reviewer after the push.
 
 ## Summary draft checklist (Step 6)
 
