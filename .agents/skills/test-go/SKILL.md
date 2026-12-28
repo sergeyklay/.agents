@@ -78,6 +78,10 @@ The package clause is `pkg`, or `pkg_test` for a black-box test.
 
 `t.Context()` is canceled *just before* Cleanup functions run, and a `defer` in the test body runs *before* both. So `defer wg.Wait()` on a goroutine that exits on `t.Context().Done()` waits for something nothing has told to stop, and the test hangs to `panic: test timed out`. Register the wait with `t.Cleanup(wg.Wait)`, which runs after the cancellation. This is the one exception to rule 2.
 
+### Waiting for an event, not a clock
+
+A test ends because something happened, never because a timer ran out: wait for the code's readiness or completion signal, poll a condition only when no signal exists, and keep a single named hang guard as the only wall-clock bound. No `time.Sleep` for ordering and no deadline as the stop trigger. Read [references/waiting-for-events.md](references/waiting-for-events.md) before writing any wait.
+
 ### Process-wide state and t.Parallel
 
 `t.Setenv` and `t.Chdir` mutate the whole process, so calling either in a parallel test or a test with a parallel ancestor panics with `testing: test using t.Setenv, t.Chdir, or cryptotest.SetGlobalRandom can not use t.Parallel`. Two ways out: drop `t.Parallel()` from that one test, or have the code under test take the value as a parameter instead of reading the process, which keeps the test parallel. `testing.AllocsPerRun` is the same class: it panics when a parallel test is running while it is called, so never call it from a parallel test or from a subtest of one.
@@ -399,6 +403,7 @@ After writing or modifying tests, verify:
 - [ ] `make test` passes with `-race` (the default)
 - [ ] Independent test functions and subtests call `t.Parallel()`; those using `t.Setenv`, `t.Chdir` or `testing.AllocsPerRun` do not
 - [ ] No `t.Fatal` / `t.Error` inside an `http.HandlerFunc` or any other spawned goroutine
+- [ ] No test ends on a timer: no `time.Sleep` for ordering, no deadline as the stop trigger, and the only wall-clock bound is the shared hang guard
 - [ ] All helpers call `t.Helper()` as first statement
 - [ ] No doc comment on a test, helper, or double, and no comment in the file restates the code; every remaining comment gives a reason
 - [ ] Error assertions use `errors.As()` / `errors.Is()`, not string comparison
