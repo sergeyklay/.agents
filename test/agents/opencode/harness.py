@@ -111,7 +111,7 @@ class Runtime:
         (self.root / "mountinfo.txt").write_text(
             Path("/proc/self/mountinfo").read_text()
         )
-        if self.command([self.binary, "--version"]) != "1.18.31":
+        if self.command([self.binary, "--version"]) != "1.19.6":
             raise RuntimeError(
                 "Recheck the runtime contract before changing the OpenCode version pin"
             )
