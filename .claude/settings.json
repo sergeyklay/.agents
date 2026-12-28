@@ -104,6 +104,7 @@
   },
   "skipDangerousModePermissionPrompt": true,
   "model": "opus",
+  "autoCompactWindow": 1000000,
   "attribution": {
     "commit": "",
     "pr": "",
