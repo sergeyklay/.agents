@@ -36,7 +36,7 @@ Download any board as a PDF from the board menu. ([PROJ-204](https://tracker.exa
 
 - A release section holds at most two headings, `### Highlights` then `### Improvements and fixes`. Leave out a heading that would be empty. `[Unreleased]` uses the same two headings.
 - There are no Added, Changed, Removed, Deprecated, Fixed or Security headings. A removal or a security fix that the user can notice goes into "Improvements and fixes", worded as what the user sees.
-- Bottom comparison links, newest release first, and one entry per ticket work as in Keep a Changelog.
+- Bottom comparison links, newest release first, and one entry per outcome work as in Keep a Changelog.
 - A release heading may carry only the version, because a calendar version already says when it shipped and the tag records the day. Copy whichever form the newest release heading uses; when it has no date, the Step 7 "every version has a date" check does not apply.
 
 ## Choosing the tier
@@ -57,7 +57,7 @@ When unsure, use "Improvements and fixes". A highlight that turns out minor cost
 
 ## Writing an improvement or fix
 
-- One bullet per ticket: `- Area: what the person sees change. (reference)`, one or two short sentences.
+- One bullet per outcome: `- Area: what the person sees change. (reference)`, one or two short sentences.
 - Newest first unless the file shows another convention; detect it as for Keep a Changelog bullets.
 - Do not open with "Fixed" or "Added" for every bullet; say what changed.
 

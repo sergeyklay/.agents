@@ -3,7 +3,7 @@ name: log-changes
 description: "Use before creating, drafting, editing, or reviewing changelog entries (CHANGELOG.md or the project's equivalent), including when this is a subtask of implementing a feature, fixing a bug, or preparing a release and the user did not explicitly ask for this skill. Also use for requests to 'document this change' or 'add a dedicated entry' in the changelog, 'update the change log', and diffs or pull requests that touch the changelog. Do NOT use for commit messages, user guides, or release notes outside the changelog."
 metadata:
   author: Serghei Iakovlev
-  version: "1.7"
+  version: "1.8"
   category: documentation
 ---
 
@@ -35,7 +35,7 @@ Use the detected values everywhere a project key, tracker URL, or GitHub URL is 
 
 ### Step 1: Read the current changelog
 
-Read the project's changelog (normally root CHANGELOG.md) and its current diff first; preserve existing entries, including uncommitted work. Use the project's established path throughout this workflow. If it has no changelog, create CHANGELOG.md from `assets/changelog-template.md` (see Step 5).
+Read the project's changelog (normally root CHANGELOG.md) and its current diff first, including every unreleased entry. Use the project's established path throughout this workflow. If it has no changelog, create CHANGELOG.md from `assets/changelog-template.md` (see Step 5).
 
 **Detect the format and version scheme before writing anything.** Read the preamble, any comment addressed to agents, and the headings under `[Unreleased]` and the newest release. `### Highlights` or `### Improvements and fixes` means the highlights format: follow [references/highlights-format.md](references/highlights-format.md), which replaces Steps 4 to 6. `### Added`, `### Fixed` and the other Keep a Changelog categories mean Keep a Changelog. A file that switched formats keeps older releases in the old one; the preamble and the newest release decide, and older sections are never converted. When they disagree, ask once. State the detected format in your report.
 
@@ -43,9 +43,11 @@ Read the project's changelog (normally root CHANGELOG.md) and its current diff f
 
 For a single task, inspect its request, issue or PR when available, and implementation diff; skip the release-wide inventory in 2a-2c. For a release-wide update, inspect each PR as a whole rather than turning its commits into bullets. PRs supply evidence; independently meaningful user outcomes determine entries.
 
-**Add a dedicated entry for the current task's distinct user-facing outcome by default.** Sharing a component, feature, epic, or release does not make two outcomes one change. Preserve previous entries and their references; a new issue is not a reason to extend an old bullet. Combine implementation steps only when they deliver the same outcome, with no independently meaningful capability or fix. An explicit request for a dedicated entry takes precedence over grouping conventions.
+**Write the unreleased section as one delta from the last release to the next.** Readers never saw the states between tasks. Before writing "now", "no longer", "instead of", or anything under Changed, Removed, or Fixed, confirm in the code at the last release tag that the old behavior existed there. If it did not, the change belongs to an unreleased feature: describe it in that feature's entry, not as a change or a fix.
 
-Refine a draft created for the current task as needed, not any entry written during the same session. If prior wording already covers exactly the same outcome or would become inaccurate, explain the overlap and ask before editing it; do not silently merge or add a duplicate. Release preparation alone does not authorize consolidation of existing entries.
+**Revise or add.** Revise an unreleased entry when it covers the same capability or this change makes it wrong, keeping its still-valid facts and references. Add an entry for an outcome the reader would see as separate; a shared component, epic, or release does not make two outcomes one. Add none when the reader would notice nothing. Ask before consolidating entries this change does not affect. An explicit user instruction about entry boundaries wins; if following it leaves a duplicate or a wrong entry, say so in the report.
+
+Afterwards reread the whole section as a customer and resolve the duplicates and contradictions this change caused. Report every entry added, revised, or removed, and where you confirmed each claim about old behavior.
 
 #### 2a: Identify the release window
 
@@ -169,8 +171,8 @@ To cut a release:
 
 - [ ] The format matches the one detected in Step 1, and a highlights-format section passes the checks in [references/highlights-format.md](references/highlights-format.md).
 - [ ] Every entry passes the filter from Step 3 (no noise).
-- [ ] The current task's distinct outcome has a dedicated entry; any grouping follows Step 2 and any explicit dedicated-entry request is honored.
-- [ ] Existing entries and their references are unchanged unless their revision was explicitly authorized; being uncommitted or from the same session is not permission.
+- [ ] No two unreleased entries describe the same capability or contradict each other because of this change, and any explicit instruction about entry boundaries is honored.
+- [ ] Every claim about old behavior was confirmed at the last release tag, and the report lists each entry added, revised, or removed.
 - [ ] The first sentence states the user-facing capability or observable outcome.
 - [ ] The intended reader can understand the change without source code or the linked issue; private variables, functions, and module names are absent.
 - [ ] The bullet announces the change rather than teaching its use: no sequence of steps, causal explanation, or catalog of conditions and caveats, even within one sentence. Essential scope or upgrade consequences are brief; procedures belong in linked documentation.
@@ -204,4 +206,4 @@ The recovery table for a changelog that is already in a bad state (missing compa
 
 ## Anti-Patterns
 
-One entry per commit, mechanical PR-to-entry mapping, merging distinct outcomes, `git log --oneline` as the primary source, mini user guide, implementation report, vague minimalism, diagnostic catalog, plain `#NNN` references, bare tracker keys, stating that nothing is required, anchoring an edit on a bare `### Added` heading, silently rewriting a prior entry, and reading a hunk header as proof of the section. Each one's failure mode and its correction are in [references/anti-patterns.md](references/anti-patterns.md).
+One entry per commit, mechanical PR-to-entry mapping, merging distinct outcomes, `git log --oneline` as the primary source, mini user guide, implementation report, vague minimalism, diagnostic catalog, plain `#NNN` references, bare tracker keys, stating that nothing is required, anchoring an edit on a bare `### Added` heading, describing a change between tasks, leaving a stale entry beside a new one, revising an entry without reporting it, and reading a hunk header as proof of the section. Each one's failure mode and its correction are in [references/anti-patterns.md](references/anti-patterns.md).
